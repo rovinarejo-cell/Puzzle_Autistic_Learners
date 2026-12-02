@@ -92,6 +92,14 @@ function ManageActivity({ sessionId }: { sessionId: string }) {
           <section className="facilitator-panel" aria-label="Current activity">
             <h2>Current activity</h2>
             {puzzle && <p>{puzzle.title} · Level {puzzle.level}</p>}
+            <details className="play-decision">
+              <summary>Ideas for helping the learner</summary>
+              <ol className="facilitator-coaching">
+                <li>Read the instruction together and give the learner time to look at the pieces.</li>
+                <li>Ask them to point to one clue or show you their first move.</li>
+                <li>If they want help, open a hint, show the steps, or try the separate worked example together.</li>
+              </ol>
+            </details>
             <p role="status">{ready ? 'Ready for facilitator selection.' : 'Waiting for the learner to finish or skip this puzzle.'}</p>
             <div className="facilitator-actions">
               <Link className="secondary-button" to={`/learner/facilitated/${session.sessionId}`} target="_blank" rel="noopener">

@@ -27,7 +27,8 @@ export function OrderControls({ items, slots, onChange, disabled }: {
   return (
     <fieldset className="play-fieldset" disabled={disabled}>
       <legend>Arrange the items</legend>
-      <p>Drag an item to a position, or choose an item and then choose its position.</p>
+      <p>Tap an item, then tap its place. You can also drag it there.</p>
+      {selected && <p className="order-message" aria-live="polite"><strong>{selected} selected.</strong> Choose its place below.</p>}
       <div className="play-options">
         {items.map(item => {
           const position = slots.indexOf(item.label)
@@ -45,19 +46,22 @@ export function OrderControls({ items, slots, onChange, disabled }: {
         })}
       </div>
       <ol className="play-slots" aria-label="Answer positions" role="list">
-        {slots.map((label, index) => (
-          <li key={index}>
-            <button className="play-slot" type="button" aria-disabled={!selected || disabled}
-              onClick={() => { if (selected) place(selected, index) }}
-              onDragOver={event => {
-                if (!disabled && event.dataTransfer.types.includes(dragType)) event.preventDefault()
-              }}
-              onDrop={event => drop(event, index)}>
-              <strong>Position {index + 1}</strong>
-              <span>{label ?? 'Empty'}</span>
-            </button>
-          </li>
-        ))}
+        {slots.map((label, index) => {
+          const item = items.find(candidate => candidate.label === label)
+          return (
+            <li key={index}>
+              <button className="play-slot" data-filled={Boolean(item)} type="button" aria-disabled={!selected || disabled}
+                onClick={() => { if (selected) place(selected, index) }}
+                onDragOver={event => {
+                  if (!disabled && event.dataTransfer.types.includes(dragType)) event.preventDefault()
+                }}
+                onDrop={event => drop(event, index)}>
+                <strong>Position {index + 1}</strong>
+                <span>{item ? <ItemFace item={item} /> : 'Empty'}</span>
+              </button>
+            </li>
+          )
+        })}
       </ol>
       <button className="secondary-button" type="button"
         onClick={() => { onChange(slots.map(() => null)); setSelected(null) }}

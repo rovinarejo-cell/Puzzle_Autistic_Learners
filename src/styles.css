@@ -276,3 +276,53 @@ h1 { font-size: clamp(2.2rem, 5.8vw, 4.1rem); line-height: 1.06; letter-spacing:
 .facilitator-review h3 { font-weight: 720; margin-block: 12px 4px; }
 .facilitator-review li { margin-bottom: 6px; }
 .history-filter { max-width: 420px; margin-block: 0 12px; }
+
+/* Learner play has its own larger reading and interaction scale. */
+body:has(.play-page) { background: white; }
+.play-page {
+  max-width: 1080px;
+  font-family: ui-rounded, "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  font-size: 1.125rem;
+}
+.play-page[data-text-size="large"] { font-size: 1.3rem; }
+.play-page[data-text-size="extra-large"] { font-size: 1.5rem; }
+.play-page .play-card { border-color: #d3e1da; padding: clamp(14px, 3vw, 32px); }
+.play-page .play-card h2 { font-size: 1.65em; line-height: 1.15; }
+.play-page .play-instruction { max-width: 65ch; line-height: 1.5; }
+.play-page .puzzle-tiles { gap: 10px; }
+.play-page .puzzle-tile {
+  display: grid; justify-items: center; align-content: center; gap: 4px;
+  min-width: min(108px, 100%); max-width: 100%; min-height: 82px; text-align: center;
+  background: #f3f8f4; border: 1px solid #d9e5dc; border-radius: 14px; overflow-wrap: anywhere;
+}
+.play-page .puzzle-glyph { font-size: 2.45em; line-height: 1.16; }
+.play-page .puzzle-gap { color: #325b82; }
+.play-options, .play-slots { gap: 12px; }
+.play-option, .play-slot { min-height: 78px; border-width: 2px; border-radius: 15px; padding: 10px 13px; }
+.play-option { flex: 1 1 130px; justify-content: center; text-align: center; max-width: 220px; }
+.play-option:hover, .play-slot:hover { border-color: #547896; background: #f0f6fb; }
+.play-option:has(input:checked), .play-option[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--green); }
+.play-slots > li { flex: 1 1 110px; min-width: 0; max-width: 200px; }
+.play-slot { width: 100%; min-width: 0; min-height: 90px; text-align: center; }
+.play-slot[data-filled="true"] { background: #eaf4ee; border-style: solid; }
+.play-slot .puzzle-glyph { font-size: 1.8em; }
+.order-message { padding: 8px 12px; background: #edf5fa; border-radius: 8px; }
+.sort-options .play-option { flex-basis: 225px; max-width: none; align-items: flex-start; }
+.sort-options input { margin-top: 8px; }
+.sort-face { flex: 1; display: grid; justify-items: center; gap: 6px; }
+.sort-picture {
+  position: relative; display: grid; place-items: center; width: min(100%, 130px); min-height: 82px;
+  border: 1px solid #738b83; border-radius: 10px; background: white;
+}
+.sort-picture[data-border="thick"] { border-width: 4px; }
+.sort-picture[data-fill="striped"] { background: repeating-linear-gradient(135deg, #fff 0 7px, #e3eee9 7px 11px); }
+.sort-picture[data-size="small"] .puzzle-glyph { font-size: 1.65em; }
+.sort-dots { position: absolute; bottom: 2px; right: 7px; color: #223d32; line-height: 1; letter-spacing: .12em; }
+.sort-selected { font-size: .9em; font-weight: 700; color: var(--green); }
+.play-page .play-actions button, .play-page .play-settings button { min-height: 52px; }
+.facilitator-coaching { list-style: decimal; padding-inline-start: 1.5em; margin-bottom: 12px; }
+@media (max-width: 570px) {
+  .play-page .puzzle-tile { min-width: min(86px, 100%); }
+  .play-option { flex-basis: 108px; }
+  .sort-options .play-option { flex-basis: 135px; font-size: .93em; }
+}
