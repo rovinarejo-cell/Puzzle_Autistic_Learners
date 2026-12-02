@@ -1,0 +1,32 @@
+{
+  "name": "puzzle-autistic-learners",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "test:puzzles": "node --test tests/puzzle-*.test.mjs",
+    "test:responses": "node --test tests/response-history.test.mjs",
+    "test:adaptation": "node --test tests/adaptive-engine.test.mjs",
+    "test:support": "node --test tests/instructional-support.test.mjs",
+    "test:progress": "node --test tests/learner-progress.test.mjs",
+    "typecheck": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router": "^7.6.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.0"
+  }
+}
