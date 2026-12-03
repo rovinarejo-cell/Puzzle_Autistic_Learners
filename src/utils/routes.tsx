@@ -6,6 +6,7 @@ import { DashboardPage } from '../pages/DashboardPage'
 import { FacilitatorActivityPage } from '../pages/FacilitatorActivityPage'
 import { DomainsPage } from '../pages/DomainsPage'
 import { LearnerProgressPage } from '../pages/LearnerProgressPage'
+import { LocalSignInPage } from '../pages/LocalSignInPage'
 import { PuzzleLibraryPage } from '../pages/PuzzleLibraryPage'
 import { FacilitatedPuzzlePage, PuzzleSessionPage } from '../pages/PuzzleSessionPage'
 import { RoleSelectionPage } from '../pages/RoleSelectionPage'
@@ -18,6 +19,8 @@ export const router = createBrowserRouter([
       { index: true, element: <WelcomePage /> },
       { path: 'roles', element: <RoleSelectionPage /> },
       { path: 'learner', element: <DashboardPage key="learner" role="learner" /> },
+      { path: 'learner/sign-in', element: <LocalSignInPage key="learner" role="learner" /> },
+      { path: 'teacher/sign-in', element: <LocalSignInPage key="teacher" role="teacher" /> },
       { path: 'learner/progress', element: <LearnerProgressPage /> },
       { path: 'teacher/learners/:learnerId/activity', element: <LearnerProgressPage /> },
       { path: 'teacher', element: <DashboardPage key="teacher" role="teacher" /> },

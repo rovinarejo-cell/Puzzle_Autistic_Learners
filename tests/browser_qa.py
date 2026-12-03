@@ -73,6 +73,11 @@ def run(browser, base, screenshots):
     link(page, 'Get started').click()
     expect(page.get_by_role('main')).to_be_focused()
     button(page, 'Continue as teacher').click()
+    expect(heading(page, 'Facilitator sign-in')).to_be_visible()
+    button(page, 'Register facilitator').click()
+    page.get_by_label('Name', exact=True).fill('Teacher Demo')
+    page.get_by_label('Role', exact=True).select_option('Teacher')
+    button(page, 'Save facilitator profile').click()
     expect(heading(page, 'Teacher dashboard')).to_be_visible()
     button(page, 'Create learner profile').click()
     expect(page.get_by_label('Display name or pseudonym')).to_be_focused()
@@ -86,7 +91,14 @@ def run(browser, base, screenshots):
         page.get_by_label(name, exact=True).select_option(selection)
     button(page, 'Save learner profile').click()
     button(page, 'Select River Demo').click()
-    link(page, 'Open learner dashboard').click()
+    review_path = link(page, 'View selected learner’s progress').get_attribute('href')
+    with context.expect_page() as review_tab:
+        page.evaluate('path => window.open(path)', review_path)
+    review = review_tab.value
+    expect(heading(review, 'Learner activity')).to_be_visible()
+    page.goto(base + '/roles')
+    button(page, 'Continue as learner').click()
+    button(page, 'Sign in as River Demo').click()
     expect(heading(page, 'Welcome, River Demo')).to_be_visible()
     page.reload()
     expect(heading(page, 'Welcome, River Demo')).to_be_visible()
@@ -120,6 +132,8 @@ def run(browser, base, screenshots):
     expect(page.get_by_text('Guided support · 1')).to_be_visible()
     expect(heading(page, 'Next suggested activity')).to_be_visible()
     capture(page, '05-session-summary')
+    metric(review.locator('.progress-metrics'), 'Puzzles completed', 1)
+    review.close()
     saved = session_for(page, 'pattern')
     assert [attempt['correct'] for attempt in saved['attempts']] == [False, True]
     assert [attempt['attemptNumber'] for attempt in saved['attempts']] == [1, 2]
@@ -312,7 +326,19 @@ def run(browser, base, screenshots):
     page.goto(base + '/domains/unknown/play')
     expect(heading(page, 'Reasoning area not found')).to_be_visible()
 
+    page.goto(base + '/teacher/sign-in')
+    button(page, 'Sign in as Teacher Demo').click()
+    expect(heading(page, 'Teacher dashboard')).to_be_visible()
+    page.goto(base + '/learner/sign-in')
+    button(page, 'Register learner').click()
+    page.get_by_label('Display name or pseudonym').fill('Sky Demo')
+    for label, option in (('Age group', '8–10'), ('Preferred visual theme', 'Soft blue'),
+                          ('Preferred instruction format', 'Short text'), ('Preferred response method', 'Choose an answer')):
+        page.get_by_label(label, exact=True).select_option(option)
+    button(page, 'Save learner profile').click()
+    expect(heading(page, 'Welcome, Sky Demo')).to_be_visible()
     page.goto(base + '/teacher')
+    expect(page.get_by_text('Selected learner: River Demo')).to_be_visible()
     open_learner = context.new_page()
     open_learner.goto(base + '/domains/pattern/play')
     page.once('dialog', lambda dialog: dialog.dismiss())

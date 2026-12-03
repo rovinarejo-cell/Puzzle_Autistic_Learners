@@ -11,6 +11,7 @@ export function resetDemonstrationData() {
   const next = {
     ...current,
     learners: [...current.learners.filter(profile => !demoIds.has(profile.id)), ...demoProfiles],
+    facilitatorLearnerId: current.facilitatorLearnerId && demoIds.has(current.facilitatorLearnerId) ? null : current.facilitatorLearnerId,
     activeLearnerId: current.activeLearnerId && demoIds.has(current.activeLearnerId) ? null : current.activeLearnerId,
   }
   createResponseHistory().removeDemonstrationSessions([...demoIds])

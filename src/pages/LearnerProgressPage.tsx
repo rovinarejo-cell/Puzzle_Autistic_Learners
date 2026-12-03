@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { LearnerProgress } from '../modules/progress/LearnerProgress'
@@ -8,7 +8,7 @@ import { createResponseHistory } from '../services/responseHistory'
 
 function ProgressView({ learnerId }: { learnerId?: string }) {
   const facilitator = learnerId !== undefined
-  const [data] = useState(() => {
+  function readProgress() {
     try {
       const profiles = loadProfiles()
       const learner = profiles.learners.find(profile => profile.id === (learnerId ?? profiles.activeLearnerId))
@@ -18,7 +18,17 @@ function ProgressView({ learnerId }: { learnerId?: string }) {
     } catch {
       return { error: true }
     }
-  })
+  }
+  const [data, setData] = useState(readProgress)
+  useEffect(() => {
+    const refresh = () => setData(readProgress())
+    window.addEventListener('storage', refresh)
+    window.addEventListener('focus', refresh)
+    return () => {
+      window.removeEventListener('storage', refresh)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [learnerId])
   const { learner, progress, sessions, error } = data
   return (
     <section className="content-page progress-page">

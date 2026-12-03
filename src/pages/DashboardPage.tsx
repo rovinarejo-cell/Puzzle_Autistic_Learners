@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Card } from '../components/Card'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { ProgressIndicator } from '../components/ProgressIndicator'
@@ -26,8 +26,10 @@ export function DashboardPage({ role }: { role: Role }) {
   const [notice, setNotice] = useState('')
   const [learnerForm, setLearnerForm] = useState<{ initial?: LearnerProfile } | null>(null)
   const [editingFacilitator, setEditingFacilitator] = useState(false)
+  const navigate = useNavigate()
   const learner = role === 'learner'
-  const activeLearner = profiles.learners.find(profile => profile.id === profiles.activeLearnerId)
+  const selectedId = learner ? profiles.activeLearnerId : profiles.facilitatorLearnerId ?? profiles.activeLearnerId
+  const activeLearner = profiles.learners.find(profile => profile.id === selectedId)
 
   function updateProfiles(update: (current: ProfileState) => ProfileState, message: string) {
     try {
@@ -66,13 +68,14 @@ export function DashboardPage({ role }: { role: Role }) {
       ...current,
       learners: current.learners.filter(item => item.id !== profile.id),
       activeLearnerId: current.activeLearnerId === profile.id ? null : current.activeLearnerId,
+      facilitatorLearnerId: current.facilitatorLearnerId === profile.id ? null : current.facilitatorLearnerId,
     }), 'Learner profile deleted.') && learnerForm?.initial?.id === profile.id) {
       setLearnerForm(null)
     }
   }
 
   function selectLearner(profile: LearnerProfile) {
-    if (updateProfiles(current => ({ ...current, activeLearnerId: profile.id }), 'Learner selected.')) {
+    if (updateProfiles(current => ({ ...current, [learner ? 'activeLearnerId' : 'facilitatorLearnerId']: profile.id }), 'Learner selected.')) {
       setLearnerForm(null)
       setEditingFacilitator(false)
     }
@@ -116,15 +119,19 @@ export function DashboardPage({ role }: { role: Role }) {
         <p>{activeLearner ? `Selected learner: ${activeLearner.displayName}` : 'Select a learner below to set up an activity.'}</p>
         {activeLearner && <div className="facilitator-actions">
           <PrimaryButton to={`/teacher/learners/${activeLearner.id}/setup`}>Set up activity</PrimaryButton>
-          <Link className="secondary-button" to="/learner">Open learner dashboard</Link>
+          <button className="secondary-button" type="button" onClick={() => {
+            if (updateProfiles(current => ({ ...current, activeLearnerId: activeLearner.id }), 'Learner selected.')) navigate('/learner')
+          }}>Open learner dashboard</button>
+          <Link className="secondary-button" to={`/teacher/learners/${activeLearner.id}/activity`}>View selected learner’s progress</Link>
         </div>}
       </section>}
       {learner ? (
         <Card>
           <h2>{activeLearner ? `Welcome, ${activeLearner.displayName}` : 'Reasoning areas'}</h2>
           {activeLearner?.demonstration && <span className="demo-label">Demonstration data</span>}
-          <p>{activeLearner ? 'Your profile is selected.' : 'Select a profile below, or choose a reasoning area to start a puzzle.'}</p>
-          <PrimaryButton to="/domains">Browse reasoning areas</PrimaryButton>
+          <p>{activeLearner ? 'Your profile is selected.' : 'Select a profile before playing so your facilitator can review your progress.'}</p>
+          {activeLearner ? <PrimaryButton to="/domains">Browse reasoning areas</PrimaryButton>
+            : <PrimaryButton to="/learner/sign-in">Sign in or register</PrimaryButton>}
           {activeLearner && <Link className="secondary-button progress-shortcut" to="/learner/progress">View your progress</Link>}
         </Card>
       ) : (

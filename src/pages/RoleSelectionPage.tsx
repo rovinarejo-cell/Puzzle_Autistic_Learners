@@ -15,7 +15,7 @@ export function RoleSelectionPage() {
 
   function chooseRole(role: Role) {
     saveRole(role)
-    navigate(`/${role}`)
+    navigate(`/${role}/sign-in`)
   }
 
   return (

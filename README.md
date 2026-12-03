@@ -24,9 +24,15 @@ npm run preview -- --host 0.0.0.0 --port 4173 --strictPort
 
 Open http://localhost:4173. Browser storage is scoped by origin. Use the same hostname and port throughout a demonstration to retain your work. Vite Preview serves the build for local verification. A static deployment must route application paths back to `index.html`.
 
+## Local sign-in and progress sharing
+
+Learners and facilitators use separate registration and sign-in screens under **Choose a role**. Sign in as the learner before starting a puzzle so attempts are saved under that profile. The facilitator can then open **Review activity** on the same profile, including in a second tab. Guest practice belongs to the guest session and is not assigned to a learner later.
+
+Use the same browser profile and app address for both roles. This is a passwordless local demonstration with no server authentication or cross-device sync.
+
 ## Demonstrate the prototype
 
-1. Open **Choose a role → Continue as teacher**. Select **Orbit** or **Fern**, or create a fictional profile. Choose **Open learner dashboard**, then refresh to verify that the selection persists.
+1. Open **Choose a role → Continue as teacher**, then register or choose the local facilitator profile. Select **Orbit** or **Fern**, or create a fictional profile. Choose **Open learner dashboard**, then refresh to verify that the selection persists.
 2. Choose **Browse reasoning areas → Pattern Recognition**. With a fresh profile, open the hint in **Shape partners**. Select **Square**, check the answer, retry, then select **Circle**. You can also open **Show steps** or **Show example**. End the session to review recorded responses and support.
 3. Choose **View your progress** to review counts, the four charts, and activity history. Progress totals count each attempted puzzle once per session. Each checked answer, including a checked rule step, counts as one response.
 4. From a fresh fictional profile in a new Pattern Recognition session, solve the first four puzzles with **Circle**, **Blue**, **Shell**, and **4 dots**, with few or no hints. The fifth is **Pairs of colour**, Level 2. Open **Why this puzzle?** to see the rule and supporting evidence. Try another domain to see its separate history.

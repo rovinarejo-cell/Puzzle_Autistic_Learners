@@ -31,5 +31,6 @@ export interface FacilitatorProfile extends FacilitatorDetails {
 export interface ProfileState {
   learners: LearnerProfile[]
   activeLearnerId: string | null
+  facilitatorLearnerId?: string | null
   facilitator: FacilitatorProfile | null
 }
