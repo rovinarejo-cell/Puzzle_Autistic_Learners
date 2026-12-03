@@ -27,8 +27,8 @@ export function PuzzleActivity({ puzzle, support, initialStep, preferences, onAt
   support: SupportLevel
   initialStep?: ResponseStep
   preferences?: Pick<LearnerPreferences, 'instructionFormat' | 'responseMethod'>
-  onAttempt: (response: SubmittedResponse, correct: boolean) => boolean
-  onSupport: (step: ResponseStep, support: SupportUsed) => boolean
+  onAttempt: (response: SubmittedResponse, correct: boolean) => Promise<boolean>
+  onSupport: (step: ResponseStep, support: SupportUsed) => Promise<boolean>
   onNext: () => void
 }) {
   const [choice, setChoice] = useState('')
@@ -59,7 +59,7 @@ export function PuzzleActivity({ puzzle, support, initialStep, preferences, onAt
     ? stage === 'first' ? 'Well done! These cards fit the first rule.' : 'That’s the new rule. Let’s try it with all the cards.'
     : correctMessages[puzzle.domain]
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (result || !canSubmit) return
     let response: SubmittedResponse
@@ -88,7 +88,7 @@ export function PuzzleActivity({ puzzle, support, initialStep, preferences, onAt
       response = { step: responseSteps[stage], kind: 'sort', cardIds: cards }
       correct = evaluateSort(puzzle, stage, cards)
     }
-    if (onAttempt(response, correct)) {
+    if (await onAttempt(response, correct)) {
       setResult(correct ? 'correct' : 'incorrect')
       if (correct && (puzzle.kind !== 'rule-change' || stage === 'next')) setHighlight(false)
     }

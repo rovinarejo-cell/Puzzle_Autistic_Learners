@@ -1,11 +1,12 @@
+import { browserHistory as history } from '../services/browserHistory'
+import { persistActivity } from '../services/workspace'
 import { useCallback, useEffect, useState, useRef } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { useLocation, useParams } from 'react-router'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { domains } from '../data/domains'
 import { puzzleLibrary } from '../data/puzzles'
 import { useSessionUpdates } from '../hooks/useSessionUpdates'
 import { recommendActivity } from '../modules/activitySelection'
-import { AdaptationDetails } from '../modules/puzzle/AdaptationDetails'
 import { SessionActivitySummary } from '../modules/progress/SessionActivitySummary'
 import { PlayDisplaySettings } from '../modules/puzzle/PlayDisplaySettings'
 import { normalizeSupport } from '../modules/puzzle/instructionalSupport'
@@ -13,7 +14,7 @@ import { PuzzleActivity } from '../modules/puzzle/PuzzleActivity'
 import { collectPerformance } from '../services/adaptationHistory'
 import { readPlayPreferences, savePlayPreferences } from '../services/playPreferences'
 import { loadProfiles } from '../services/profileStorage'
-import { createResponseHistory, createResponseSession, summarizeSession, trackPuzzle } from '../services/responseHistory'
+import { createResponseSession, summarizeSession, trackPuzzle } from '../services/responseHistory'
 import type { PuzzleLevel } from '../types/puzzles'
 import type { LearnerProfile } from '../types/profiles'
 import type { Domain } from '../types/exploration'
@@ -40,7 +41,6 @@ function playSuccessSound() {
   }
 }
 
-const history = createResponseHistory()
 
 function selectedLearner(learnerId?: string): LearnerProfile | undefined {
   try {
@@ -83,12 +83,13 @@ function PuzzleSession({ domain, facilitated }: { domain: Domain; facilitated?: 
   const [session, setSession] = useState(() => facilitated ?? startSession(domain, learner))
   const [missing, setMissing] = useState(false)
   const registered = useRef(Boolean(facilitated))
+  const saving = useRef(false)
   const [feedbackPuzzle, setFeedbackPuzzle] = useState<string | null>(null)
   const syncSession = useCallback((updated: ResponseSession | null) => {
     if (updated) setSession(updated)
     else if (registered.current) setMissing(true)
   }, [])
-  useSessionUpdates(session.sessionId, syncSession)
+  useSessionUpdates(facilitated?.sessionId, syncSession)
   const [ended, setEnded] = useState(false)
   const [saveError, setSaveError] = useState(false)
   const [sound, setSound] = useState(false)
@@ -105,46 +106,40 @@ function PuzzleSession({ domain, facilitated }: { domain: Domain; facilitated?: 
   const initialStep = active?.steps.find(step => !session.attempts.some(attempt =>
     attempt.puzzleId === active.puzzleId && attempt.response.step === step && attempt.correct))
 
-  useEffect(() => {
-    if (initialSession.current.facilitated) return
-    try {
-      history.startSession(initialSession.current)
-      registered.current = true
-    } catch {
-      setSaveError(true)
-    }
-  }, [])
-
-  function save(operation: () => ResponseSession): ResponseSession | null {
+  async function save(operation: () => ResponseSession): Promise<ResponseSession | null> {
+    if (saving.current) return null
+    saving.current = true
     try {
       if (!registered.current) {
-        history.startSession(initialSession.current)
+        await persistActivity(history.startSession(initialSession.current))
         registered.current = true
       }
-      const next = operation()
+      const next = await persistActivity(operation())
       setSession(next)
       setSaveError(false)
       return next
     } catch {
       setSaveError(true)
       return null
+    } finally {
+      saving.current = false
     }
   }
 
-  function endSession() {
-    if (save(() => history.endSession(session))) setEnded(true)
+  async function endSession() {
+    if (await save(() => history.endSession(session))) setEnded(true)
   }
 
-  function advance(current: ResponseSession = session) {
+  async function advance(current: ResponseSession = session) {
     if (facilitated) {
       setFeedbackPuzzle(null)
       return
     }
     if (current.puzzles.length >= sessionLimit) {
-      endSession()
+      await endSession()
       return
     }
-    const next = save(() => {
+    const next = await save(() => {
       const earlierSessions = history.listSessions(current.learnerId).filter(item => item.sessionId !== current.sessionId && item.domain === current.domain)
       const selection = selectForSession(current, puzzle?.level ?? 1, earlierSessions)
       return history.recordAdaptation(current, selection.decision, selection.puzzle)
@@ -177,7 +172,6 @@ function PuzzleSession({ domain, facilitated }: { domain: Domain; facilitated?: 
     <section className="content-page play-page" data-puzzle-domain={domain.style} data-text-size={display.textSize} data-reduced-motion={display.reducedMotion}>
       <h1 ref={title} tabIndex={-1}>{domain.name}</h1>
       {facilitated && <p>Facilitated activity · Demonstration data</p>}
-      {!facilitated && !learner && <p>Guest practice. <Link className="library-back" to="/learner/sign-in">Sign in to share future progress with your facilitator on this browser.</Link></p>}
       <div className="play-toolbar">
         <div className="play-progress">
           <label htmlFor="session-progress">Puzzle {session.puzzles.length} of {sessionLimit}</label>
@@ -195,30 +189,27 @@ function PuzzleSession({ domain, facilitated }: { domain: Domain; facilitated?: 
       {saveError && <p role="alert" className="form-error">We couldn’t save this change. Check that browser storage is available, then try again.</p>}
       {waiting ? <p role="status" className="play-rule">Your facilitator will choose the next activity.</p> : outcome?.status !== 'skipped' && <PuzzleActivity key={puzzle.id} puzzle={puzzle}
         initialStep={facilitated ? initialStep : undefined}
-        onAttempt={(response, correct) => {
-          const next = save(() => history.recordAttempt(session, puzzle.id, response, correct))
+        onAttempt={async (response, correct) => {
+          const next = await save(() => history.recordAttempt(session, puzzle.id, response, correct))
           if (next && (response.step === 'answer' || response.step === 'next-sort') && correct) {
             if (facilitated) setFeedbackPuzzle(puzzle.id)
             if (sound) playSuccessSound()
           }
           return next !== null
         }}
-        onSupport={(step, support) => save(() => history.recordSupport(session, puzzle.id, step, support)) !== null}
+        onSupport={async (step, support) => (await save(() => history.recordSupport(session, puzzle.id, step, support))) !== null}
         support={normalizeSupport(decision?.supportLevel)}
         preferences={learner}
         onNext={() => advance()} />}
       {!facilitated && outcome?.status === 'skipped' ? (
         <button type="button" className="secondary-button skip-puzzle" onClick={() => advance()}>Continue</button>
       ) : !waiting && outcome?.status !== 'completed' && (
-        <button type="button" className="secondary-button skip-puzzle" onClick={() => {
-          const skipped = save(() => history.skipPuzzle(session, puzzle.id))
+        <button type="button" className="secondary-button skip-puzzle" onClick={async () => {
+          const skipped = await save(() => history.skipPuzzle(session, puzzle.id))
           if (skipped) advance(skipped)
         }}>Skip puzzle</button>
       )}
-      {decision && <details className="play-decision">
-        <summary>Why this puzzle? · Level {puzzle.level}</summary>
-        <AdaptationDetails decision={decision} />
-      </details>}
+
     </section>
   )
 }

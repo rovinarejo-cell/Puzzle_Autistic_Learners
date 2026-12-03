@@ -1,24 +1,26 @@
 import { useEffect } from 'react'
-import { createResponseHistory } from '../services/responseHistory'
+import { browserHistory } from '../services/browserHistory'
+import { refreshWorkspace, RequestError } from '../services/workspace'
 import type { ResponseSession } from '../types/responseHistory'
-
-const history = createResponseHistory()
 
 export function useSessionUpdates(sessionId: string | undefined, onUpdate: (session: ResponseSession | null) => void) {
   useEffect(() => {
     if (!sessionId) return
     const id = sessionId
-    function refresh() {
+    let mounted = true
+    async function refresh() {
       try {
-        onUpdate(history.readSession(id))
-      } catch {
-        // Keep the current view if browser storage is temporarily unavailable.
+        await refreshWorkspace()
+        if (mounted) onUpdate(browserHistory.readSession(id))
+      } catch (error) {
+        if (mounted && error instanceof RequestError && error.status === 401) onUpdate(null)
       }
     }
-    window.addEventListener('storage', refresh)
+    const timer = window.setInterval(refresh, 3500)
     window.addEventListener('focus', refresh)
     return () => {
-      window.removeEventListener('storage', refresh)
+      mounted = false
+      window.clearInterval(timer)
       window.removeEventListener('focus', refresh)
     }
   }, [sessionId, onUpdate])

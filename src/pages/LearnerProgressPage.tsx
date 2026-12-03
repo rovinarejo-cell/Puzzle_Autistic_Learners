@@ -4,7 +4,8 @@ import { PrimaryButton } from '../components/PrimaryButton'
 import { LearnerProgress } from '../modules/progress/LearnerProgress'
 import { learnerProgress } from '../modules/progress/progressMetrics'
 import { loadProfiles } from '../services/profileStorage'
-import { createResponseHistory } from '../services/responseHistory'
+import { refreshWorkspace } from '../services/workspace'
+import { browserHistory } from '../services/browserHistory'
 
 function ProgressView({ learnerId }: { learnerId?: string }) {
   const facilitator = learnerId !== undefined
@@ -13,7 +14,7 @@ function ProgressView({ learnerId }: { learnerId?: string }) {
       const profiles = loadProfiles()
       const learner = profiles.learners.find(profile => profile.id === (learnerId ?? profiles.activeLearnerId))
       if (!learner) return { error: false }
-      const sessions = createResponseHistory().listSessions(learner.id)
+      const sessions = browserHistory.listSessions(learner.id)
       return { learner, progress: learnerProgress(sessions, learner.id), sessions, error: false }
     } catch {
       return { error: true }
@@ -21,10 +22,21 @@ function ProgressView({ learnerId }: { learnerId?: string }) {
   }
   const [data, setData] = useState(readProgress)
   useEffect(() => {
-    const refresh = () => setData(readProgress())
+    let mounted = true
+    const refresh = async () => {
+      try {
+        const { account } = await refreshWorkspace()
+        if (mounted) setData(account.role === (facilitator ? 'teacher' : 'learner') ? readProgress() : { error: true })
+      } catch {
+        if (mounted) setData({ error: true })
+      }
+    }
+    const interval = window.setInterval(refresh, 3500)
     window.addEventListener('storage', refresh)
     window.addEventListener('focus', refresh)
     return () => {
+      mounted = false
+      window.clearInterval(interval)
       window.removeEventListener('storage', refresh)
       window.removeEventListener('focus', refresh)
     }

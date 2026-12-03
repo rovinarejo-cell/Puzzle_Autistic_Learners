@@ -6,6 +6,7 @@ export const facilitatorRoles = ['Teacher', 'Facilitator'] as const
 
 export interface LearnerPreferences {
   displayName: string
+  username?: string
   ageGroup: typeof ageGroups[number]
   visualTheme: typeof visualThemes[number]
   instructionFormat: typeof instructionFormats[number]

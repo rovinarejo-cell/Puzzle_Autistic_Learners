@@ -1,71 +1,62 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Card } from '../components/Card'
-import { FacilitatorForm, LearnerForm } from '../modules/ProfileForms'
-import { createProfileId, loadProfiles, storeProfiles } from '../services/profileStorage'
 import { saveRole } from '../services/roleStorage'
+import { signIn } from '../services/workspace'
 import type { Role } from '../types/exploration'
-import type { ProfileState } from '../types/profiles'
 
 export function LocalSignInPage({ role }: { role: Role }) {
   const navigate = useNavigate()
-  const [profiles] = useState(() => {
-    try { return loadProfiles() } catch { return null }
-  })
+  const [search] = useSearchParams()
   const [registering, setRegistering] = useState(false)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   const learner = role === 'learner'
 
-  function enter(update?: (current: ProfileState) => ProfileState) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const fields = new FormData(event.currentTarget)
+    setBusy(true)
+    setError('')
     try {
-      if (update) storeProfiles(update(loadProfiles()))
+      await signIn(role, String(fields.get('username')), String(fields.get('password')),
+        registering ? String(fields.get('name')) : undefined)
       saveRole(role)
-      navigate(`/${role}`, { replace: true })
-    } catch {
-      setError(true)
-    }
+      const next = search.get('next') ?? ''
+      const allowedLearnerRoute = /^\/(?:learner\/(?:progress|facilitated\/[a-f0-9]{32})|domains\/[a-z]+\/play)$/.test(next)
+      navigate(learner && allowedLearnerRoute ? next : `/${role}`, { replace: true })
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Sign-in failed.')
+    } finally { setBusy(false) }
   }
 
   return (
     <section className="content-page">
       <Link className="library-back" to="/roles">← Choose a role</Link>
-      <h1>{learner ? 'Learner sign-in' : 'Facilitator sign-in'}</h1>
-      <p className="intro">Choose or register a fictional profile. These profiles and activity records stay in this browser.</p>
-      {(!profiles || error) && <p role="alert" className="form-error">Profiles could not be saved or loaded. Check that browser storage is available.</p>}
-      {profiles && (registering ? (
-        <Card>
-          <h2>{learner ? 'Register a learner' : 'Register a facilitator'}</h2>
-          {learner ? <LearnerForm onCancel={() => setRegistering(false)} onSave={values => {
-            const id = createProfileId()
-            enter(current => ({
-              ...current, activeLearnerId: id,
-              learners: [...current.learners, { ...values, id, createdAt: new Date().toISOString(), demonstration: true }],
-            }))
-          }} /> : <FacilitatorForm onCancel={() => setRegistering(false)} onSave={values => {
-            enter(current => {
-              if (current.facilitator) throw new Error('Facilitator already registered')
-              return { ...current, facilitator: { ...values, id: createProfileId() } }
-            })
-          }} />}
-        </Card>
-      ) : (
-        <Card>
-          <h2>{learner ? 'Choose your learner profile' : 'Your facilitator profile'}</h2>
-          {learner ? (
-            <div className="profile-actions">
-              {profiles.learners.map(profile => <button key={profile.id} className="secondary-button" type="button"
-                onClick={() => enter(current => {
-                  if (!current.learners.some(item => item.id === profile.id)) throw new Error('Profile unavailable')
-                  return { ...current, activeLearnerId: profile.id }
-                })}>Sign in as {profile.displayName}</button>)}
-            </div>
-          ) : profiles.facilitator && <button className="secondary-button" type="button" onClick={() => enter()}>
-            Sign in as {profiles.facilitator.name}
-          </button>}
-          {(learner || !profiles.facilitator) && <button className="primary-button" type="button"
-            onClick={() => setRegistering(true)}>{learner ? 'Register learner' : 'Register facilitator'}</button>}
-        </Card>
-      ))}
+      <h1>{registering ? 'Register as a teacher' : learner ? 'Learner sign-in' : 'Teacher sign-in'}</h1>
+      <p className="intro">{learner ? 'Use the username and access code your teacher gave you.' : 'Use a fictional profile for this prototype.'}</p>
+      <Card>
+        <form className="profile-form" onSubmit={submit}>
+          <div className="profile-fields">
+            {registering && <label>Display name<input name="name" required maxLength={60} /></label>}
+            <label>{learner ? 'Username' : 'Email or username'}
+              <input name="username" required autoComplete="username" maxLength={80} />
+            </label>
+            <label>{learner ? 'Access code' : 'Password'}
+              <input name="password" type="password" required minLength={registering ? 12 : undefined}
+                maxLength={128} autoComplete={registering ? 'new-password' : 'current-password'} />
+            </label>
+          </div>
+          {error && <p role="alert" className="form-error">{error}</p>}
+          <div className="profile-actions">
+            <button className="primary-button" disabled={busy}>{registering ? 'Create teacher account' : 'Sign in'}</button>
+            {!learner && <button className="secondary-button" type="button" disabled={busy} onClick={() => {
+              setRegistering(!registering)
+              setError('')
+            }}>{registering ? 'Back to sign-in' : 'Register as a teacher'}</button>}
+          </div>
+        </form>
+      </Card>
     </section>
   )
 }

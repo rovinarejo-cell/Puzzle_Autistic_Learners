@@ -1,3 +1,5 @@
+import { browserHistory as history } from '../services/browserHistory'
+import { persistActivity } from '../services/workspace'
 import { useId, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { PrimaryButton } from '../components/PrimaryButton'
@@ -8,11 +10,10 @@ import { availableActivities, introductoryActivity, recommendActivity } from '..
 import { FacilitatorSelection } from '../modules/FacilitatorSelection'
 import { SessionActivitySummary } from '../modules/progress/SessionActivitySummary'
 import { loadProfiles } from '../services/profileStorage'
-import { createResponseHistory, createResponseSession, summarizeSession, trackPuzzle } from '../services/responseHistory'
+import { createResponseSession, summarizeSession, trackPuzzle } from '../services/responseHistory'
 import type { AdaptationRecord } from '../types/adaptation'
 import type { Puzzle, PuzzleDomain, PuzzleLevel } from '../types/puzzles'
 
-const history = createResponseHistory()
 
 function saveChoice(decision: AdaptationRecord, puzzle: Puzzle, mode: 'accepted' | 'alternative'): AdaptationRecord {
   return { ...decision, facilitatorChoice: { puzzleId: puzzle.id, difficulty: puzzle.level, mode } }
@@ -51,12 +52,12 @@ function SetupActivity({ learnerId }: { learnerId: string }) {
         </div>
       </div>
       {error && <p role="alert" className="form-error">The activity could not be started. Check that browser storage is available.</p>}
-      <FacilitatorSelection key={`${domain}-${level}`} decision={decision} alternatives={alternatives} onChoose={(puzzle, mode) => {
+      <FacilitatorSelection key={`${domain}-${level}`} decision={decision} alternatives={alternatives} onChoose={async (puzzle, mode) => {
         try {
-          const started = history.startSession({
+          const started = await persistActivity(history.startSession({
             ...session, startedAt: new Date().toISOString(), puzzleLimit: 5, facilitated: true, demonstration: true,
             puzzles: [trackPuzzle(puzzle)], adaptationDecisions: [saveChoice(decision, puzzle, mode)],
-          })
+          }))
           navigate(`/teacher/sessions/${started.sessionId}`)
         } catch {
           setError(true)
@@ -101,20 +102,21 @@ function ManageActivity({ sessionId }: { sessionId: string }) {
               </ol>
             </details>
             <p role="status">{ready ? 'Ready for facilitator selection.' : 'Waiting for the learner to finish or skip this puzzle.'}</p>
+            <p>Share the learner activity link with the signed-in learner. On one computer, use a separate browser profile for the learner.</p>
             <div className="facilitator-actions">
               <Link className="secondary-button" to={`/learner/facilitated/${session.sessionId}`} target="_blank" rel="noopener">
-                Open learner activity (new tab)
+                Open learner activity link
               </Link>
-              <button className="secondary-button" type="button" onClick={() => {
-                try { setSession(history.endSession(session)); setError(false) } catch { setError(true) }
+              <button className="secondary-button" type="button" onClick={async () => {
+                try { setSession(await persistActivity(history.endSession(session))); setError(false) } catch { setError(true) }
               }}>End session</button>
             </div>
           </section>
           {decision && <FacilitatorSelection key={puzzle?.id} decision={decision}
             alternatives={availableActivities(session).filter(item => item.id !== decision.nextPuzzleId)}
-            onChoose={(selected, mode) => {
+            onChoose={async (selected, mode) => {
               try {
-                setSession(history.recordAdaptation(session, saveChoice(decision, selected, mode), trackPuzzle(selected)))
+                setSession(await persistActivity(history.recordAdaptation(session, saveChoice(decision, selected, mode), trackPuzzle(selected))))
                 setError(false)
               } catch { setError(true) }
             }} />}

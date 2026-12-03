@@ -11,7 +11,7 @@ export function PuzzleSupport({ puzzle, step, level, preferSteps, onUse, onRepea
   step: ResponseStep
   level: SupportLevel
   preferSteps?: boolean
-  onUse: (support: SupportUsed) => boolean
+  onUse: (support: SupportUsed) => Promise<boolean>
   onRepeat: () => void
   onHighlight: (highlight: boolean) => void
 }) {
@@ -21,9 +21,9 @@ export function PuzzleSupport({ puzzle, step, level, preferSteps, onUse, onRepea
     : step === 'alternative-rule' ? 'Compare the feature or value in each rule with the one you just used.'
       : puzzle.hint
 
-  function toggle(panel: HelpPanel) {
+  async function toggle(panel: HelpPanel) {
     const next = open === panel ? null : panel
-    if (next && !onUse(next)) return
+    if (next && !(await onUse(next))) return
     setOpen(next)
     onHighlight(next === 'visual-hint')
   }
@@ -38,8 +38,8 @@ export function PuzzleSupport({ puzzle, step, level, preferSteps, onUse, onRepea
             {open === panel ? labels[panel].replace('Show', 'Hide') : labels[panel]}
           </button>
         ))}
-        <button type="button" className="secondary-button" onClick={() => {
-          if (onUse('repeat-instruction')) onRepeat()
+        <button type="button" className="secondary-button" onClick={async () => {
+          if (await onUse('repeat-instruction')) onRepeat()
         }}>Repeat instruction</button>
       </div>
       <div className="play-hint support-panel" id="puzzle-support-panel" hidden={!open} aria-live="polite">

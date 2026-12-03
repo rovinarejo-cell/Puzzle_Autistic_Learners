@@ -3,11 +3,11 @@ import { Link } from 'react-router'
 import { domains } from '../data/domains'
 import { AdaptationDetails } from '../modules/puzzle/AdaptationDetails'
 import { loadProfiles } from '../services/profileStorage'
-import { createResponseHistory } from '../services/responseHistory'
+import { browserHistory } from '../services/browserHistory'
 
 function loadHistory() {
   const profiles = loadProfiles()
-  return createResponseHistory().listSessions().flatMap(session => {
+  return browserHistory.listSessions().flatMap(session => {
     const decisions = session.adaptationDecisions
     if (!decisions?.length) return []
     const profile = profiles.learners.find(item => item.id === session.learnerId)
