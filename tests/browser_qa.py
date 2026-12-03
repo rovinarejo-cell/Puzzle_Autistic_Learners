@@ -87,6 +87,23 @@ def run(browser, base):
     expect(student.get_by_role('heading', name='A colour gap')).to_be_visible(timeout=12000)
     button(teacher, 'End session').click()
     expect(student.get_by_role('heading', name='Session complete')).to_be_visible(timeout=12000)
+    teacher.goto(base + '/teacher')
+    teacher.once('dialog', lambda dialog: dialog.accept())
+    button(teacher, 'Generate new access code').click()
+    code_notice = teacher.get_by_role('status').filter(has_text='Access code:')
+    expect(code_notice).to_be_focused()
+    new_code = code_notice.locator('p').filter(has_text='Access code:').locator('strong').inner_text()
+    assert new_code != code
+    student.goto(base + '/learner/progress')
+    expect(student.get_by_role('heading', name='Learner sign-in')).to_be_visible()
+    student.get_by_label('Username', exact=True).fill(username)
+    student.get_by_label('Access code', exact=True).fill(code)
+    button(student, 'Sign in').click()
+    expect(student.get_by_role('alert')).to_contain_text('incorrect')
+    student.get_by_label('Access code', exact=True).fill(new_code)
+    button(student, 'Sign in').click()
+    expect(student.get_by_role('heading', name='Your progress')).to_be_visible()
+    expect(student.locator('summary').filter(has_text='2 responses recorded')).to_be_visible()
     assert not errors, errors
     print('PASS: registration, learner code, role redirects, separate browser profiles, live progress, ownership, and facilitated play.')
 

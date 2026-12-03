@@ -27,7 +27,7 @@ Open http://localhost:4173. A static-only deployment cannot serve the account AP
 ## Demonstrate teacher and learner roles
 
 1. Choose **Continue as teacher → Register as a teacher**. Use a fictional display name, an email or username, and a password of at least 12 characters.
-2. Choose **Create learner account** in the teacher dashboard. Enter a fictional learner profile and assign a username. Copy the generated access code while it is displayed.
+2. Choose **Create learner account** in the teacher dashboard. Enter a fictional learner profile and assign a username. Copy the generated access code while it is displayed. If you lose it, choose **Generate new access code** on the learner’s existing profile. The old code and learner sign-ins expire, and their progress stays.
 3. In a different browser profile, open the same app address and choose **Continue as learner**. Use the assigned username and access code. Separate browser profiles let both roles stay signed in on one computer.
 4. Play a puzzle and finish the session. Return to the teacher browser and choose **Review activity** for that learner. Recorded responses and support usage appear there.
 5. To demonstrate facilitator control, use **Set up activity**, choose a domain and starting level, accept or override the suggestion, and give the signed-in learner the activity link. The facilitator can approve subsequent suggestions or end the session.

@@ -171,6 +171,23 @@ export function createAccountsApi(file = process.env.PUZZLE_DB || '.puzzle-grove
         addAccount.run(id, login, 'learner', actor.id, encodeSecret(code), JSON.stringify(profile))
         return send({ ...workspace(actor), accessCode: code }, 201)
       }
+      const accessPath = path.match(/^\/api\/learners\/([\w-]+)\/access-code$/)
+      if (method === 'POST' && accessPath) {
+        if (actor.role !== 'teacher') fail(403, 'Only teachers can issue access codes.')
+        const learner = scopedLearner(actor, accessPath[1])
+        const code = randomBytes(9).toString('base64url')
+        const secret = encodeSecret(code)
+        db.exec('BEGIN')
+        try {
+          db.prepare('UPDATE accounts SET secret = ? WHERE id = ?').run(secret, learner.id)
+          db.prepare('DELETE FROM sign_ins WHERE account = ?').run(learner.id)
+          db.exec('COMMIT')
+        } catch (error) {
+          db.exec('ROLLBACK')
+          throw error
+        }
+        return send({ ...workspace(actor), accessCode: code })
+      }
       const profilePath = path.match(/^\/api\/learners\/([\w-]+)$/)
       if (profilePath && method === 'PATCH') {
         const learner = scopedLearner(actor, profilePath[1])

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Card } from '../components/Card'
 import { PrimaryButton } from '../components/PrimaryButton'
@@ -16,6 +16,8 @@ export function DashboardPage({ role }: { role: Role }) {
   const [editingTeacher, setEditingTeacher] = useState(false)
   const [username, setUsername] = useState('')
   const [issued, setIssued] = useState<{ username: string; code: string } | null>(null)
+  const codeNotice = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (issued) codeNotice.current?.focus() }, [issued])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const learner = role === 'learner'
@@ -85,7 +87,7 @@ export function DashboardPage({ role }: { role: Role }) {
               <h2>Assigned learners</h2>
               <button type="button" className="secondary-button" onClick={() => { setUsername(''); setIssued(null); setEditing('new') }}>Create learner account</button>
             </div>
-            {issued && <div className="facilitator-panel" role="status">
+            {issued && <div className="facilitator-panel" role="status" tabIndex={-1} ref={codeNotice}>
               <p>Username: <strong>{issued.username}</strong></p>
               <p>Access code: <strong>{issued.code}</strong></p>
               <p>Give this code to the learner privately. It is shown here once.</p>
@@ -116,6 +118,14 @@ export function DashboardPage({ role }: { role: Role }) {
                   <Link className="secondary-button" to={`/teacher/learners/${profile.id}/setup`}
                     onClick={() => selectForFacilitator(profile.id)}>Set up activity</Link>
                   <button className="secondary-button" type="button" onClick={() => setEditing(profile)}>Edit learner</button>
+                  <button className="secondary-button" type="button" disabled={busy} onClick={() => {
+                    if (!profile.username || !window.confirm(`Generate a new code for ${profile.displayName}? The old code will stop working and the learner will be signed out.`)) return
+                    const username = profile.username
+                    void perform(async () => {
+                      const result = await updateAccount(`learners/${profile.id}/access-code`, 'POST', {})
+                      if (result.accessCode) setIssued({ username, code: result.accessCode })
+                    })
+                  }}>Generate new access code</button>
                 </div>
               </Card>)}
             </div>
