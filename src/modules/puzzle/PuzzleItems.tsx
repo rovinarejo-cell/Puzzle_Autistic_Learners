@@ -16,7 +16,7 @@ export function PuzzleItems({ items, ordered = false }: { items: PuzzleItem[]; o
   const List = ordered ? 'ol' : 'ul'
   return (
     <List className="puzzle-tiles" role="list">
-      {items.map((item, index) => <li className="puzzle-tile" key={index}><ItemFace item={item} /></li>)}
+      {items.map((item, index) => <li className="puzzle-tile" data-gap={item.label === '?' || undefined} key={index}><ItemFace item={item} /></li>)}
     </List>
   )
 }

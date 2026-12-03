@@ -16,7 +16,7 @@ interface PuzzleBase {
   instruction: string
   explanation: string
   hint: string
-  estimatedInteractionComplexity: 'Single choice' | 'Reorder items' | 'Apply two rules'
+  estimatedInteractionComplexity: 'Single choice' | 'Reorder items' | 'Group objects' | 'Apply two rules'
 }
 
 export interface ChoicePuzzle extends PuzzleBase {
@@ -30,6 +30,13 @@ export interface OrderPuzzle extends PuzzleBase {
   kind: 'order'
   content: PuzzleItem[]
   answer: string[]
+}
+
+export interface GroupPuzzle extends PuzzleBase {
+  kind: 'group'
+  content: PuzzleItem[]
+  groups: string[]
+  answer: Record<string, string>
 }
 
 export type RuleAttribute = 'colour' | 'shape' | 'size' | 'fill' | 'border' | 'dots'
@@ -46,4 +53,4 @@ export interface RuleChangePuzzle extends PuzzleBase {
   answer: { first: string[]; next: string[] }
 }
 
-export type Puzzle = ChoicePuzzle | OrderPuzzle | RuleChangePuzzle
+export type Puzzle = ChoicePuzzle | OrderPuzzle | GroupPuzzle | RuleChangePuzzle

@@ -3,12 +3,13 @@ import type { SupportLevel, SupportUsed } from '../../types/adaptation'
 import type { LearnerPreferences } from '../../types/profiles'
 import type { Puzzle } from '../../types/puzzles'
 import type { ResponseStep, SubmittedResponse } from '../../types/responseHistory'
-import { describeRule, evaluateChoice, evaluateOrder, evaluateSort } from '../../utils/puzzleInteraction'
+import { describeCard, describeRule, evaluateChoice, evaluateGroups, evaluateOrder, evaluateSort } from '../../utils/puzzleInteraction'
 import { ChoiceControls } from './ChoiceControls'
+import { GroupControls } from './GroupControls'
 import { OrderControls } from './OrderControls'
 import { PuzzleItems } from './PuzzleItems'
 import { PuzzleSupport } from './PuzzleSupport'
-import { SortControls } from './SortControls'
+import { ruleBins, SortControls } from './SortControls'
 
 const correctMessages: Record<Puzzle['domain'], string> = {
   pattern: 'Well done! You found the pattern.',
@@ -32,7 +33,7 @@ export function PuzzleActivity({ puzzle, support, initialStep, preferences, onAt
 }) {
   const [choice, setChoice] = useState('')
   const [slots, setSlots] = useState<(string | null)[]>(() => puzzle.kind === 'order' ? puzzle.content.map(() => null) : [])
-  const [cards, setCards] = useState<string[]>([])
+  const [placements, setPlacements] = useState<Record<string, string>>({})
   const [stage, setStage] = useState<RuleStage>(() => initialStep === 'alternative-rule' ? 'switch' : initialStep === 'next-sort' ? 'next' : 'first')
   const [highlight, setHighlight] = useState(false)
   const [responseMode, setResponseMode] = useState<'choose' | 'type'>(() => preferences?.responseMethod === 'Type an answer' ? 'type' : 'choose')
@@ -50,8 +51,9 @@ export function PuzzleActivity({ puzzle, support, initialStep, preferences, onAt
   const step = puzzle.kind === 'rule-change' ? responseSteps[stage] : 'answer'
   const switching = puzzle.kind === 'rule-change' && stage === 'switch'
   const canSubmit = puzzle.kind === 'order' ? slots.every(slot => slot !== null)
-    : puzzle.kind === 'choice' ? Boolean(responseMode === 'type' ? typed.trim() : choice)
-      : switching ? Boolean(choice) : cards.length > 0
+    : puzzle.kind === 'group' ? puzzle.content.every(item => placements[item.label])
+      : puzzle.kind === 'choice' ? Boolean(responseMode === 'type' ? typed.trim() : choice)
+      : switching ? Boolean(choice) : puzzle.content.cards.every(card => placements[describeCard(card)])
   const complete = result === 'correct' && (puzzle.kind !== 'rule-change' || stage === 'next')
   const correctMessage = puzzle.kind === 'rule-change' && stage !== 'next'
     ? stage === 'first' ? 'Well done! These cards fit the first rule.' : 'That’s the new rule. Let’s try it with all the cards.'
@@ -75,10 +77,14 @@ export function PuzzleActivity({ puzzle, support, initialStep, preferences, onAt
     } else if (puzzle.kind === 'order') {
       response = { step: 'answer', kind: 'order', itemOrder: slots.filter(item => item !== null) }
       correct = evaluateOrder(puzzle, slots)
+    } else if (puzzle.kind === 'group') {
+      response = { step: 'answer', kind: 'group', groups: placements }
+      correct = evaluateGroups(puzzle, placements)
     } else if (stage === 'switch') {
       correct = choice === describeRule(puzzle.content.next)
       response = { step: 'alternative-rule', kind: 'rule', rule: correct ? 'next' : 'first' }
     } else {
+      const cards = puzzle.content.cards.filter(card => placements[describeCard(card)] === ruleBins[0]).map(card => card.id)
       response = { step: responseSteps[stage], kind: 'sort', cardIds: cards }
       correct = evaluateSort(puzzle, stage, cards)
     }
@@ -91,7 +97,7 @@ export function PuzzleActivity({ puzzle, support, initialStep, preferences, onAt
   function continueRule() {
     setStage(stage === 'first' ? 'switch' : 'next')
     setChoice('')
-    setCards([])
+    setPlacements({})
     setHighlight(false)
     setResult(null)
   }
@@ -99,6 +105,10 @@ export function PuzzleActivity({ puzzle, support, initialStep, preferences, onAt
   return (
     <article className="play-card">
       <h2 ref={heading} tabIndex={-1}>{puzzle.title}</h2>
+      {puzzle.kind === 'rule-change' && <ol className="rule-steps" aria-label="Sorting steps">
+        <li aria-current={stage === 'first' ? 'step' : undefined}>1. First rule</li>
+        <li aria-current={stage !== 'first' ? 'step' : undefined}>2. Switch rules</li>
+      </ol>}
       <p ref={instruction} tabIndex={-1} className={`play-instruction ${highlight ? 'instruction-highlight' : ''}`} id="puzzle-instruction">
         {puzzle.instruction}
         {puzzle.kind === 'rule-change' && stage !== 'switch' && <span className="instruction-current-rule">
@@ -142,6 +152,8 @@ export function PuzzleActivity({ puzzle, support, initialStep, preferences, onAt
             </fieldset>
           )}
         </>}
+        {puzzle.kind === 'group' && <GroupControls items={puzzle.content} groups={puzzle.groups} placements={placements}
+          onPlace={(item, group) => setPlacements(previous => ({ ...previous, [item]: group }))} disabled={Boolean(result)} />}
         {puzzle.kind === 'order' && <OrderControls items={puzzle.content} slots={slots} onChange={setSlots} disabled={Boolean(result)} />}
         {puzzle.kind === 'rule-change' && (stage === 'switch' ? (
           <ChoiceControls items={[describeRule(puzzle.content.first), describeRule(puzzle.content.next)].sort().map(label => ({ label }))}
@@ -149,7 +161,8 @@ export function PuzzleActivity({ puzzle, support, initialStep, preferences, onAt
             legend={`You used “${describeRule(puzzle.content.first)}”. Which rule is different?`} />
         ) : (
           <>
-            <SortControls cards={puzzle.content.cards} selected={cards} onSelect={setCards} disabled={Boolean(result)} />
+            <SortControls key={stage} cards={puzzle.content.cards} placements={placements}
+              onPlace={(item, group) => setPlacements(previous => ({ ...previous, [item]: group }))} disabled={Boolean(result)} />
           </>
         ))}
         <div className="play-actions">
@@ -159,7 +172,13 @@ export function PuzzleActivity({ puzzle, support, initialStep, preferences, onAt
           onUse={used => onSupport(step, used)} onRepeat={() => instruction.current?.focus()}
           onHighlight={setHighlight} />}
         <div ref={feedback} tabIndex={-1} className={result ? 'play-feedback' : undefined} data-result={result ?? undefined} role="status">
-          {result === 'correct' && <><span className="play-celebration" aria-hidden="true">✦</span><strong>{correctMessage}</strong>{complete && <p>{puzzle.explanation}</p>}</>}
+          {result === 'correct' && <><span className="play-celebration" aria-hidden="true">✦</span><strong>{correctMessage}</strong>{complete && <p>{puzzle.explanation}</p>}
+            {complete && puzzle.kind === 'order' && <PuzzleItems
+              items={puzzle.answer.flatMap(label => puzzle.content.filter(item => item.label === label))} ordered />}
+            {complete && puzzle.kind === 'rule-change' && <ol className="puzzle-rules">
+              <li>First: {describeRule(puzzle.content.first)}</li>
+              <li>Then: {describeRule(puzzle.content.next)}</li>
+            </ol>}</>}
           {result === 'incorrect' && <strong>Good try. Let’s look at the clues again.</strong>}
         </div>
         {result && (

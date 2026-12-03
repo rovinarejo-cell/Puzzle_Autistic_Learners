@@ -7,6 +7,7 @@ import { recordedSupports, sessionActivity } from './progressMetrics'
 function answerText(response: SubmittedResponse): string {
   switch (response.kind) {
     case 'choice': return response.option
+    case 'group': return Object.entries(response.groups).map(([item, group]) => `${item} → ${group}`).join(', ')
     case 'order': return response.itemOrder.join(' → ')
     case 'sort': return `${response.step === 'first-sort' ? 'First rule' : 'New rule'}: cards ${response.cardIds.join(', ')}`
     case 'rule': return response.rule === 'next' ? 'Chose the new rule' : 'Chose the first rule'

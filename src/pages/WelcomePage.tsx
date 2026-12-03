@@ -13,7 +13,7 @@ export function WelcomePage() {
           <PrimaryButton to="/roles">Get started</PrimaryButton>
         </div>
         <div className="grove-art" aria-hidden="true">
-          <div className="art-tile art-mint"><i /></div>
+          <div className="art-tile art-lavender"><i /></div>
           <div className="art-tile art-blue"><i /></div>
           <div className="art-tile art-yellow"><i /></div>
           <div className="art-tile art-pink"><i /></div>

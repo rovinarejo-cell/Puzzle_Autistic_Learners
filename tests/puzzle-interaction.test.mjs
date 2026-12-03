@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { puzzleLibrary } from '../src/data/puzzles/index.ts'
-import { evaluateChoice, evaluateOrder, evaluateSort, placeItem } from '../src/utils/puzzleInteraction.ts'
+import { evaluateChoice, evaluateGroups, evaluateOrder, evaluateSort, placeItem } from '../src/utils/puzzleInteraction.ts'
 
 for (const puzzle of puzzleLibrary) {
   test(`${puzzle.id}: accepts the correct answer and rejects incorrect answers`, () => {
@@ -10,6 +10,12 @@ for (const puzzle of puzzleLibrary) {
         assert.equal(evaluateChoice(puzzle, option.label), option.label === puzzle.answer)
       }
       assert.equal(evaluateChoice(puzzle, ''), false)
+    } else if (puzzle.kind === 'group') {
+      assert.equal(evaluateGroups(puzzle, puzzle.answer), true)
+      assert.equal(evaluateGroups(puzzle, {}), false)
+      const first = puzzle.content[0].label
+      const wrongGroup = puzzle.groups.find(group => group !== puzzle.answer[first])
+      assert.equal(evaluateGroups(puzzle, { ...puzzle.answer, [first]: wrongGroup }), false)
     } else if (puzzle.kind === 'order') {
       assert.equal(evaluateOrder(puzzle, puzzle.answer), true)
       assert.equal(evaluateOrder(puzzle, [...puzzle.answer].reverse()), false)

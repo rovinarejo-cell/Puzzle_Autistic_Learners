@@ -60,5 +60,5 @@ Use `--chromium` to point to the Chromium executable on your machine. Add `--scr
 
 - The app runs locally with separate learner and facilitator screens and no authentication. Facilitated play shares LocalStorage between tabs in the same browser profile and origin. Data is unavailable on other devices or origins and can be lost if browser storage is cleared.
 - Independent play opens a new session after refresh. Saved activity remains in history. Facilitated play can reopen the same session using its learner activity link.
-- The fixed catalog has 60 authored puzzles. An ordinary session caps at five activities. If the recommended level has no unvisited candidate, independent play ends the session. A facilitator can select another unvisited puzzle from the same domain.
+- The fixed catalog has 61 authored puzzles. An ordinary session caps at five activities. If the recommended level has no unvisited candidate, independent play ends the session. A facilitator can select another unvisited puzzle from the same domain.
 - Adaptive and support thresholds are prototype heuristics. The project has undergone technical QA using fictional records. No study with autistic children or clinical validation was performed.

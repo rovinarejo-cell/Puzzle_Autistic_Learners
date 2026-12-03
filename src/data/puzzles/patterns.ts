@@ -1,9 +1,9 @@
 import { choices } from './authoring.ts'
 
-const circle = ['Circle', '●'] as const
-const square = ['Square', '■'] as const
-const triangle = ['Triangle', '▲'] as const
-const diamond = ['Diamond', '◆'] as const
+const circle = ['Circle', '●', '#ad7800'] as const
+const square = ['Square', '■', '#aa4f89'] as const
+const triangle = ['Triangle', '▲', '#6265bd'] as const
+const diamond = ['Diamond', '◆', '#366aa6'] as const
 const blue = ['Blue', '●', '#315c9c'] as const
 const orange = ['Orange', '●', '#a34a16'] as const
 const green = ['Green', '●', '#307457'] as const

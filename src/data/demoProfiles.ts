@@ -16,7 +16,7 @@ export const demoProfiles: LearnerProfile[] = [
     id: 'demo-fern',
     displayName: 'Fern',
     ageGroup: '8–10',
-    visualTheme: 'Soft green',
+    visualTheme: 'Soft lavender',
     instructionFormat: 'Step by step',
     responseMethod: 'Arrange items',
     interests: 'Gardens and leaves',

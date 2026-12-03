@@ -24,6 +24,11 @@ export function supportOptions(level: SupportLevel): HelpPanel[] {
 }
 
 export function guidanceFor(puzzle: Puzzle, step: ResponseStep): string[] {
+  if (puzzle.kind === 'group') return [
+    'Read the names of the groups.',
+    'Choose a picture, then put it in the group that fits.',
+    'Check that every picture has a group.',
+  ]
   if (puzzle.kind === 'order') return [
     'Read the clue that tells you what order to use.',
     'Find one item and place it. Repeat with the items still to place.',
@@ -35,7 +40,7 @@ export function guidanceFor(puzzle: Puzzle, step: ResponseStep): string[] {
   ]
   if (puzzle.kind === 'rule-change') return [
     'Read the rule for this round.',
-    'Check one card at a time. Choose it only if it fits the rule.',
+    'Check one card at a time. Put it in the group that matches what you found.',
     'Look over all the cards once more before checking.',
   ]
   return [

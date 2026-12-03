@@ -3,7 +3,8 @@ import { describeCard, describeRule } from '../utils/puzzleInteraction'
 import { PuzzleItems } from './puzzle/PuzzleItems'
 
 export function PuzzlePreview({ puzzle }: { puzzle: Puzzle }) {
-  const answer = puzzle.kind === 'order' ? puzzle.answer.join(' → ') : puzzle.kind === 'choice' ? puzzle.answer : null
+  const answer = puzzle.kind === 'order' ? puzzle.answer.join(' → ') : puzzle.kind === 'choice' ? puzzle.answer : puzzle.kind === 'group'
+    ? puzzle.groups.map(group => `${group}: ${Object.keys(puzzle.answer).filter(item => puzzle.answer[item] === group).join(', ')}`).join(' · ') : null
 
   return (
     <div className="puzzle-preview">

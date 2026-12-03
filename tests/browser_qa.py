@@ -133,36 +133,50 @@ def run(browser, base, screenshots):
 
     page.goto(base + '/domains/sequence/play')
     slot = lambda pos: page.get_by_role('list', name='Answer positions').get_by_role('button', name=f'Position {pos}')
-    for item, position in [('1', 1), ('3', 2)]:
+    for item, position in [('Seed', 1), ('Seedling', 2)]:
         button(page, item).focus()
         page.keyboard.press('Enter')
         slot(position).focus()
         page.keyboard.press('Enter')
-    button(page, '5').drag_to(slot(3))
-    expect(slot(3)).to_contain_text('5')
+    button(page, 'Flowering plant').drag_to(slot(3))
+    expect(slot(3)).to_contain_text('Flowering plant')
     button(page, 'Check answer').click()
     expect(page.get_by_role('status')).to_contain_text('Well done')
     button(page, 'End session').click()
-    assert session_for(page, 'sequence')['attempts'][0]['response']['itemOrder'] == ['1', '3', '5']
+    assert session_for(page, 'sequence')['attempts'][0]['response']['itemOrder'] == ['Seed', 'Seedling', 'Flowering plant']
+
+    def put(picture, group, drag=False):
+        piece = page.locator('.group-pieces').get_by_role('button', name=picture)
+        tray = page.locator('.group-bins').get_by_role('button', name=group)
+        if drag:
+            piece.drag_to(tray)
+        else:
+            piece.click()
+            tray.click()
 
     page.goto(base + '/domains/classification/play')
     expect(page.locator('.puzzle-glyph').first).to_have_attribute('aria-hidden', 'true')
-    page.get_by_label('Response method', exact=True).select_option('type')
-    page.get_by_label('Your answer').fill('  BLUE TRIANGLE  ')
+    for index, (picture, group) in enumerate([
+        ('Apple', 'Fruits'), ('Banana', 'Fruits'), ('Car', 'Vehicles'),
+        ('Bus', 'Vehicles'), ('Book', 'School items'), ('Pencil', 'School items'),
+    ]):
+        put(picture, group, drag=index == 0)
     button(page, 'Check answer').click()
     expect(page.get_by_role('status')).to_contain_text('Well done')
     button(page, 'End session').click()
-    assert session_for(page, 'classification')['attempts'][0]['response']['option'] == 'Blue triangle'
+    assert session_for(page, 'classification')['attempts'][0]['response']['groups']['Apple'] == 'Fruits'
 
     page.goto(base + '/domains/flexibility/play')
-    for label in ('small blue circle', 'large blue square'):
-        page.get_by_role('checkbox', name=label).check()
+    cards = ['small blue circle', 'large blue square', 'large green circle',
+             'small green triangle', 'small orange square', 'large orange triangle']
+    for label in cards:
+        put(label, 'Fits this rule' if label in cards[:2] else 'Does not fit')
     button(page, 'Check answer').click()
     button(page, 'Choose a different rule').click()
     answer(page, 'shape is circle')
     button(page, 'Sort with the new rule').click()
-    for label in ('small blue circle', 'large green circle'):
-        page.get_by_role('checkbox', name=label).check()
+    for label in cards:
+        put(label, 'Fits this rule' if label in (cards[0], cards[2]) else 'Does not fit')
     button(page, 'Check answer').click()
     expect(page.get_by_role('status')).to_contain_text('Well done')
     button(page, 'End session').click()
@@ -242,10 +256,10 @@ def run(browser, base, screenshots):
     expect(page.get_by_text('Selected learner: River Demo', exact=True)).to_be_visible()
     capture(page, '07-teacher-dashboard')
     link(page, 'Inspect puzzle library').click()
-    expect(page.get_by_role('status')).to_have_text('60 of 60 puzzles')
+    expect(page.get_by_role('status')).to_have_text('61 of 61 puzzles')
     page.get_by_label('Reasoning area', exact=True).select_option('flexibility')
     page.get_by_label('Difficulty', exact=True).select_option('3')
-    expect(page.get_by_role('status')).to_have_text('5 of 60 puzzles')
+    expect(page.get_by_role('status')).to_have_text('5 of 61 puzzles')
     page.locator('summary').first.click()
     capture(page, '08-puzzle-library')
     page.goto(base + '/teacher')

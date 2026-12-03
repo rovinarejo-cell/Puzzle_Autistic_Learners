@@ -1,38 +1,29 @@
 import type { RuleCard } from '../../types/puzzles'
 import { sortCardVisual } from '../../utils/puzzleInteraction'
+import { GroupControls } from './GroupControls'
 
-export function SortControls({ cards, selected, onSelect, disabled }: {
+export const ruleBins = ['Fits this rule', 'Does not fit']
+
+export function SortControls({ cards, placements, onPlace, disabled }: {
   cards: RuleCard[]
-  selected: string[]
-  onSelect: (ids: string[]) => void
+  placements: Record<string, string>
+  onPlace: (item: string, group: string) => void
   disabled: boolean
 }) {
+  const items = cards.map(sortCardVisual)
   return (
-    <fieldset className="play-fieldset" disabled={disabled}>
-      <legend>Choose all cards that fit</legend>
-      <div className="play-options sort-options">
-        {cards.map(card => {
-          const checked = selected.includes(card.id)
-          const face = sortCardVisual(card)
-          return (
-            <label className="play-option" key={card.id}>
-              <input type="checkbox" checked={checked}
-                onChange={() => onSelect(checked ? selected.filter(id => id !== card.id) : [...selected, card.id])} />
-              <span className="sort-face">
-                <span className="sort-picture" data-size={card.size} data-fill={card.fill}
-                  data-border={card.border} aria-hidden="true">
-                  <span className="puzzle-glyph" style={{ color: face.visual.color }}>
-                    {face.visual.glyph}
-                  </span>
-                  {card.dots !== 'zero' && <span className="sort-dots">{card.dots === 'one' ? '•' : '••'}</span>}
-                </span>
-                <span>{face.label}</span>
-                <span className="sort-selected" aria-hidden="true">{checked ? '✓ Chosen' : 'Tap to choose'}</span>
-              </span>
-            </label>
-          )
-        })}
-      </div>
-    </fieldset>
+    <GroupControls items={items} groups={ruleBins} placements={placements} onPlace={onPlace} disabled={disabled}
+      renderItem={item => {
+        const card = cards[items.findIndex(candidate => candidate.label === item.label)]
+        return (
+          <span className="sort-face">
+            <span className="sort-picture" data-size={card.size} data-fill={card.fill} data-border={card.border} aria-hidden="true">
+              <span className="puzzle-glyph" style={{ color: item.visual?.color }}>{item.visual?.glyph}</span>
+              {card.dots !== 'zero' && <span className="sort-dots">{card.dots === 'one' ? '•' : '••'}</span>}
+            </span>
+            <span>{item.label}</span>
+          </span>
+        )
+      }} />
   )
 }

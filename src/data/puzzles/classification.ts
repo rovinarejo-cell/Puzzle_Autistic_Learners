@@ -1,6 +1,27 @@
+import type { GroupPuzzle } from '../../types/puzzles.ts'
 import { choices } from './authoring.ts'
 
+const groupObjects: GroupPuzzle = {
+  id: 'cls-16', kind: 'group', domain: 'classification', level: 1,
+  title: 'Find a home for each picture',
+  instruction: 'Put each picture in its group. Choose a picture, then choose a group.',
+  groups: ['Fruits', 'Vehicles', 'School items'],
+  content: [
+    { label: 'Apple', visual: { glyph: '🍎', alt: 'Apple' } },
+    { label: 'Car', visual: { glyph: '🚙', alt: 'Car' } },
+    { label: 'Book', visual: { glyph: '📕', alt: 'Book' } },
+    { label: 'Banana', visual: { glyph: '🍌', alt: 'Banana' } },
+    { label: 'Bus', visual: { glyph: '🚌', alt: 'Bus' } },
+    { label: 'Pencil', visual: { glyph: '✏️', alt: 'Pencil' } },
+  ],
+  answer: { Apple: 'Fruits', Banana: 'Fruits', Car: 'Vehicles', Bus: 'Vehicles', Book: 'School items', Pencil: 'School items' },
+  hint: 'A car takes people places. Which group is for things that carry people?',
+  explanation: 'The apple and banana are fruits, the car and bus are vehicles, and the book and pencil are school items.',
+  estimatedInteractionComplexity: 'Group objects',
+}
+
 export const classificationPuzzles = [
+  groupObjects,
   ...choices('classification', 1, [
     ['cls-01', 'Find another blue one', 'Which object belongs with the blue objects?',
       [['Blue square', '■', '#315c9c'], ['Blue circle', '●', '#315c9c']],

@@ -42,7 +42,7 @@ for (const puzzle of puzzleLibrary) {
     }
     assert.ok(levels.includes(puzzle.level))
     assert.equal(puzzle.estimatedInteractionComplexity, {
-      choice: 'Single choice', order: 'Reorder items', 'rule-change': 'Apply two rules',
+      choice: 'Single choice', order: 'Reorder items', group: 'Group objects', 'rule-change': 'Apply two rules',
     }[puzzle.kind])
     if (puzzle.domain === 'flexibility') assert.equal(puzzle.kind, 'rule-change')
 
@@ -82,6 +82,10 @@ for (const puzzle of puzzleLibrary) {
       assert.ok(options.length >= 2)
       assert.equal(new Set(options).size, options.length)
       assert.equal(options.filter(label => label === puzzle.answer).length, 1)
+    } else if (puzzle.kind === 'group') {
+      assert.equal(new Set(puzzle.groups).size, puzzle.groups.length)
+      assert.deepEqual(Object.keys(puzzle.answer).sort(), puzzle.content.map(item => item.label).sort())
+      assert.deepEqual([...new Set(Object.values(puzzle.answer))].sort(), [...puzzle.groups].sort())
     } else {
       const items = puzzle.content.map(item => item.label)
       assert.ok(items.length >= 3)

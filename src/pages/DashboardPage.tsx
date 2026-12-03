@@ -101,7 +101,7 @@ export function DashboardPage({ role }: { role: Role }) {
 
   return (
     <section className={`content-page profile-page ${learner && activeLearner ? {
-      'Soft green': 'theme-green', 'Soft blue': 'theme-blue', Neutral: 'theme-neutral',
+      'Soft lavender': 'theme-lavender', 'Soft blue': 'theme-blue', Neutral: 'theme-neutral',
     }[activeLearner.visualTheme] : ''}`}>
       <ProgressIndicator step={2} />
       <h1>{learner ? 'Learner dashboard' : 'Teacher dashboard'}</h1>

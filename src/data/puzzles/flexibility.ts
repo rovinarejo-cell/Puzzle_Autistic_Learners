@@ -54,7 +54,7 @@ function changes(level: PuzzleLevel, rows: RuleRow[]): RuleChangePuzzle[] {
   }))
   return rows.map(([id, title, first, next, explanation, hint]) => ({
     id, domain: 'flexibility', level, title, kind: 'rule-change',
-    instruction: 'Choose every card that fits the first rule. Then start with all the cards again and choose every card that fits the new rule.',
+    instruction: 'Sort the cards using the first rule. Then sort the same cards again with the new rule.',
     content: { cards, first, next },
     answer: { first: matchingCards(cards, first), next: matchingCards(cards, next) },
     explanation, hint, estimatedInteractionComplexity: 'Apply two rules',

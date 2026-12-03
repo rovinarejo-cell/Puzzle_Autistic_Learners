@@ -1,5 +1,5 @@
 export const ageGroups = ['Under 6', '6–7', '8–10', '11 and over', 'Prefer not to say'] as const
-export const visualThemes = ['Soft green', 'Soft blue', 'Neutral'] as const
+export const visualThemes = ['Soft lavender', 'Soft blue', 'Neutral'] as const
 export const instructionFormats = ['Short text', 'Pictures and text', 'Step by step'] as const
 export const responseMethods = ['Choose an answer', 'Arrange items', 'Type an answer'] as const
 export const facilitatorRoles = ['Teacher', 'Facilitator'] as const

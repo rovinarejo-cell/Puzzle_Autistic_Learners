@@ -9,13 +9,13 @@ const hen = ['Adult chicken', '🐔'] as const
 
 export const sequencePuzzles = [
   ...ordering(1, [
-    ['seq-01', 'Number steps', 'Put the numbers in order from smallest to largest.',
-      ['5', '1', '3'], ['1', '3', '5'], '1 is the smallest and 5 is the largest.', 'Start with the smallest number.'],
     ['seq-02', 'A plant grows', 'Order the stages of one plant from seed to flower.',
       [plant, seed, sprout], ['Seed', 'Seedling', 'Flowering plant'],
       'The seed sprouts into a seedling before the plant flowers.', 'Which stage can start growing roots first?'],
+    ['seq-01', 'Number steps', 'Put the numbers in order from smallest to largest.',
+      ['5', '1', '3'], ['1', '3', '5'], '1 is the smallest and 5 is the largest.', 'Start with the smallest number.'],
     ['seq-03', 'A dry pair of hands', 'Order the steps: wash with soap, then rinse, then dry.',
-      ['Dry with a towel', 'Rinse off the soap', 'Wash with soap'], ['Wash with soap', 'Rinse off the soap', 'Dry with a towel'],
+      [['Dry with a towel', '🧻'], ['Rinse off the soap', '🚿'], ['Wash with soap', '🧼']], ['Wash with soap', 'Rinse off the soap', 'Dry with a towel'],
       'Soap goes on before it can be rinsed away. Drying comes after rinsing.', 'What needs to be on your hands before you can rinse it away?'],
     ['seq-04', 'Fill to the top', 'Put the pictures in order as water is added to the cup.',
       [['Full cup', '▉'], ['Empty cup', '□'], ['Half-full cup', '▅']], ['Empty cup', 'Half-full cup', 'Full cup'],

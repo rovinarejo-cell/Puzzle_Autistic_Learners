@@ -1,7 +1,12 @@
-import type { ChoicePuzzle, OrderPuzzle, RuleChangePuzzle, RuleCard, SortRule } from '../types/puzzles.ts'
+import type { ChoicePuzzle, GroupPuzzle, OrderPuzzle, RuleChangePuzzle, RuleCard, SortRule } from '../types/puzzles.ts'
 
 export function evaluateChoice(puzzle: ChoicePuzzle, selection: string): boolean {
   return selection === puzzle.answer
+}
+
+export function evaluateGroups(puzzle: GroupPuzzle, placements: Record<string, string>): boolean {
+  return Object.keys(placements).length === puzzle.content.length &&
+    puzzle.content.every(item => placements[item.label] === puzzle.answer[item.label])
 }
 
 export function evaluateOrder(puzzle: OrderPuzzle, slots: readonly (string | null)[]): boolean {

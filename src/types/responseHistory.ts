@@ -5,6 +5,7 @@ export type ResponseStep = 'answer' | 'first-sort' | 'alternative-rule' | 'next-
 
 export type SubmittedResponse =
   | { step: 'answer'; kind: 'choice'; option: string }
+  | { step: 'answer'; kind: 'group'; groups: Record<string, string> }
   | { step: 'answer'; kind: 'order'; itemOrder: string[] }
   | { step: 'first-sort' | 'next-sort'; kind: 'sort'; cardIds: string[] }
   | { step: 'alternative-rule'; kind: 'rule'; rule: 'first' | 'next' }

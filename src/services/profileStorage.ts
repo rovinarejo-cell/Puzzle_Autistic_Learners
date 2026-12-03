@@ -12,7 +12,12 @@ export function loadProfiles(): ProfileState {
   if (!profiles || !Array.isArray(profiles.learners)) {
     throw new Error('Invalid profile storage')
   }
-  return profiles
+  return {
+    ...profiles,
+    learners: profiles.learners.map(profile => String(profile.visualTheme) === 'Soft green'
+      ? { ...profile, visualTheme: 'Soft lavender' }
+      : profile),
+  }
 }
 
 export function storeProfiles(profiles: ProfileState): void {

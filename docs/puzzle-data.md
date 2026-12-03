@@ -1,6 +1,6 @@
 # Puzzle data
 
-The library contains 60 authored puzzles. Each domain has five puzzles at each of three levels.
+The library contains 61 authored puzzles, with at least five puzzles per domain at each of three levels.
 
 | Domain | File | ID prefix |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ Every puzzle has an ID, domain, level, interaction kind, title, instruction, con
 | Kind | Content | Answer |
 | --- | --- | --- |
 | `choice` | Clues or visual items and a set of answer options | Exactly one option label |
+| `group` | Pictures and labelled bins | A bin name for each picture |
 | `order` | A shuffled list of distinct items | Item labels in the required order |
 | `rule-change` | The same set of cards, a first rule, and a different new rule | Matching card IDs for each rule |
 
