@@ -158,8 +158,8 @@ export function PuzzleActivity({ puzzle, support, initialStep, preferences, onAt
         {!complete && <PuzzleSupport key={step} puzzle={puzzle} step={step} level={support} preferSteps={preferences?.instructionFormat === 'Step by step'}
           onUse={used => onSupport(step, used)} onRepeat={() => instruction.current?.focus()}
           onHighlight={setHighlight} />}
-        <div ref={feedback} tabIndex={-1} className={result ? 'play-feedback' : undefined} role="status">
-          {result === 'correct' && <><strong>{correctMessage}</strong>{complete && <p>{puzzle.explanation}</p>}</>}
+        <div ref={feedback} tabIndex={-1} className={result ? 'play-feedback' : undefined} data-result={result ?? undefined} role="status">
+          {result === 'correct' && <><span className="play-celebration" aria-hidden="true">✦</span><strong>{correctMessage}</strong>{complete && <p>{puzzle.explanation}</p>}</>}
           {result === 'incorrect' && <strong>Good try. Let’s look at the clues again.</strong>}
         </div>
         {result && (

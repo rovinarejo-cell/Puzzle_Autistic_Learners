@@ -163,7 +163,7 @@ function PuzzleSession({ domain, facilitated }: { domain: Domain; facilitated?: 
 
   if (done || !puzzle) {
     return (
-      <section className="content-page play-page" data-text-size={display.textSize} data-reduced-motion={display.reducedMotion}>
+      <section className="content-page play-page" data-puzzle-domain={domain.style} data-text-size={display.textSize} data-reduced-motion={display.reducedMotion}>
         <h1 ref={title} tabIndex={-1}>Session complete</h1>
         <p className="intro">{summary.completedCount === 0
           ? 'Thanks for exploring. You can come back any time.'
@@ -174,7 +174,7 @@ function PuzzleSession({ domain, facilitated }: { domain: Domain; facilitated?: 
   }
 
   return (
-    <section className="content-page play-page" data-text-size={display.textSize} data-reduced-motion={display.reducedMotion}>
+    <section className="content-page play-page" data-puzzle-domain={domain.style} data-text-size={display.textSize} data-reduced-motion={display.reducedMotion}>
       <h1 ref={title} tabIndex={-1}>{domain.name}</h1>
       {facilitated && <p>Facilitated activity · Demonstration data</p>}
       <div className="play-toolbar">

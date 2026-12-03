@@ -326,3 +326,35 @@ body:has(.play-page) { background: white; }
   .play-option { flex-basis: 108px; }
   .sort-options .play-option { flex-basis: 135px; font-size: .93em; }
 }
+
+[data-puzzle-domain="pattern"] { --area-ink: #075e53; --area-bright: #37bda1; --area-line: #9edbcb; --area-soft: #e7fbf3; }
+[data-puzzle-domain="sequence"] { --area-ink: #214a9c; --area-bright: #6a97ef; --area-line: #b8cdf8; --area-soft: #edf4ff; }
+[data-puzzle-domain="classification"] { --area-ink: #8a3d08; --area-bright: #f7ae40; --area-line: #f3ce89; --area-soft: #fff4da; }
+[data-puzzle-domain="flexibility"] { --area-ink: #6c318e; --area-bright: #bc7fe1; --area-line: #dec0f2; --area-soft: #f8edff; }
+
+.domain-panel .card { height: 100%; border-color: var(--area-line); border-top: 5px solid var(--area-bright); background: var(--area-soft); }
+.domain-panel .domain-icon { color: white; background: var(--area-ink); }
+.domain-panel .domain-start { color: var(--area-ink); border-color: var(--area-line); }
+.domain-panel .domain-start:hover { background: var(--area-soft); border-color: var(--area-ink); }
+
+.play-page[data-puzzle-domain] h1 { color: var(--area-ink); }
+.play-page[data-puzzle-domain] .play-card { border-color: var(--area-line); border-top: 6px solid var(--area-bright); }
+.play-page[data-puzzle-domain] .play-progress progress { accent-color: var(--area-ink); }
+.play-page[data-puzzle-domain] .puzzle-tile,
+.play-page[data-puzzle-domain] .play-option:not(:hover):not(:has(input:checked)):not([aria-pressed="true"]) {
+  background: var(--area-soft); border-color: var(--area-line);
+}
+.play-page[data-puzzle-domain] .puzzle-gap { color: var(--area-ink); }
+.play-page[data-puzzle-domain] .play-feedback[data-result="correct"] {
+  background: var(--area-soft); border: 1px solid var(--area-line); color: var(--area-ink);
+}
+.play-celebration {
+  display: inline-grid; place-items: center; vertical-align: middle;
+  width: 1.85em; height: 1.85em; border-radius: 50%; margin-inline-end: .5em;
+  background: #ffe49b; color: #794500; animation: puzzle-celebrate 420ms ease-out both;
+}
+@keyframes puzzle-celebrate {
+  from { opacity: .55; transform: scale(.82) rotate(-14deg); }
+  60% { opacity: 1; transform: scale(1.14) rotate(9deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
